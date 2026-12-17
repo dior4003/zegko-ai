@@ -33,7 +33,7 @@ class ActionRouter(
         // Web search
         if (lower.contains("google") || lower.contains("qidir")) {
             val cleaned = rawPrompt
-                .replace(Regex("(google\s*dan|googledan|google|qidirib ber|qidir|search)", RegexOption.IGNORE_CASE), "")
+                .replace(Regex("(google\\s*dan|googledan|google|qidirib ber|qidir|search)", RegexOption.IGNORE_CASE), "")
                 .trim()
                 .ifBlank { rawPrompt.trim() }
             return DeviceActions.searchWeb(context, cleaned)
@@ -42,7 +42,7 @@ class ActionRouter(
         // Open app
         if (lower.endsWith(" och") || lower.startsWith("och ") || lower.contains("ilovasini och") || lower.startsWith("open ")) {
             val cleaned = rawPrompt
-                .replace(Regex("(ilovasini och|ilovani och|\boch\b|\bopen\b)", RegexOption.IGNORE_CASE), "")
+                .replace(Regex("(ilovasini och|ilovani och|\\boch\\b|\\bopen\\b)", RegexOption.IGNORE_CASE), "")
                 .trim()
             return DeviceActions.openApp(context, cleaned)
         }

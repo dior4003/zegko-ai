@@ -20,11 +20,11 @@ object CommandGuard {
 
     private val blockedPatterns = listOf(
         Regex("/dev/block", RegexOption.IGNORE_CASE),
-        Regex("\bdd\s+if=", RegexOption.IGNORE_CASE),
-        Regex("\bmkfs\b", RegexOption.IGNORE_CASE),
-        Regex("\bformat\b", RegexOption.IGNORE_CASE),
-        Regex("rm\s+-rf\s+(/|/system|/boot|/data\s*$|/sdcard\s*$)", RegexOption.IGNORE_CASE),
-        Regex(">(\s*)/dev/", RegexOption.IGNORE_CASE)
+        Regex("\\bdd\\s+if=", RegexOption.IGNORE_CASE),
+        Regex("\\bmkfs\\b", RegexOption.IGNORE_CASE),
+        Regex("\\bformat\\b", RegexOption.IGNORE_CASE),
+        Regex("rm\\s+-rf\\s+(/|/system|/boot|/data\\s*$|/sdcard\\s*$)", RegexOption.IGNORE_CASE),
+        Regex(">(\\s*)/dev/", RegexOption.IGNORE_CASE)
     )
 
     private val safePrefixes = listOf(
@@ -34,11 +34,11 @@ object CommandGuard {
     )
 
     private val secretRegexes = listOf(
-        Regex("AIza[0-9A-Za-z\-_]{20,}"),
-        Regex("sk-[0-9A-Za-z\-_]{16,}"),
+        Regex("AIza[0-9A-Za-z\\-_]{20,}"),
+        Regex("sk-[0-9A-Za-z\\-_]{16,}"),
         Regex("ghp_[0-9A-Za-z]{20,}"),
-        Regex("\b[0-9]{8,11}:[0-9A-Za-z\-_]{30,}\b"),
-        Regex("Bearer\s+[0-9A-Za-z\-._~+/]+=*", RegexOption.IGNORE_CASE)
+        Regex("\\b[0-9]{8,11}:[0-9A-Za-z\\-_]{30,}\\b"),
+        Regex("Bearer\\s+[0-9A-Za-z\\-._~+/]+=*", RegexOption.IGNORE_CASE)
     )
 
     fun classify(command: String): CommandRisk {
