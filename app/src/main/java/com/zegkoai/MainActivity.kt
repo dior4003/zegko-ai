@@ -73,8 +73,8 @@ fun ZegkoAiApp(securePrefs: SecurePrefs) {
     val router = remember {
         FallbackRouter(
             listOf(
-                GeminiAdapter("gemini-flash", "Gemini Flash", "gemini-2.5-flash", { securePrefs.geminiApiKey }, true, 0.0005),
-                GeminiAdapter("gemini-lite", "Gemini Flash-Lite", "gemini-2.5-flash-lite", { securePrefs.geminiApiKey }, true, 0.0002),
+                GeminiAdapter("gemini-flash", "Gemini Flash", "gemini-3.8-flash", { securePrefs.geminiApiKey }, true, 0.0005),
+                GeminiAdapter("gemini-lite", "Gemini Flash-Lite", "gemini-3.5-flash-lite", { securePrefs.geminiApiKey }, true, 0.0002),
                 OpenRouterAdapter("claude-sonnet", "Claude Sonnet", "anthropic/claude-3.5-sonnet", { securePrefs.openRouterApiKey }, false, 0.003),
                 OpenRouterAdapter("gpt-4o", "GPT-4o", "openai/gpt-4o", { securePrefs.openRouterApiKey }, false, 0.0025)
             )

@@ -76,6 +76,7 @@ class FallbackRouter(private val providers: List<LLMProvider>) {
                 lastError = e
                 val next = available.getOrNull(index + 1)
                 when (e.code) {
+                    404 -> triggerCooldown(provider.id, 60L * 60L)
                     429 -> triggerCooldown(provider.id, e.retryAfterSeconds.coerceAtLeast(30L))
                     402 -> triggerCooldown(provider.id, 24 * 60 * 60L)
                     503, 504 -> triggerCooldown(provider.id, 30L)

@@ -23,7 +23,7 @@ object CommandGuard {
         Regex("\\bdd\\s+if=", RegexOption.IGNORE_CASE),
         Regex("\\bmkfs\\b", RegexOption.IGNORE_CASE),
         Regex("\\bformat\\b", RegexOption.IGNORE_CASE),
-        Regex("rm\\s+-rf\\s+(/|/system|/boot|/data\\s*$|/sdcard\\s*$)", RegexOption.IGNORE_CASE),
+        Regex("rm\\s+-rf\\s+(/\\s*$|/system\\s*$|/boot\\s*$|/data\\s*$|/sdcard\\s*$)", RegexOption.IGNORE_CASE),
         Regex(">(\\s*)/dev/", RegexOption.IGNORE_CASE)
     )
 
