@@ -1,0 +1,2 @@
+-keep class com.topjohnwu.superuser.** { *; }
+-dontwarn okhttp3.**

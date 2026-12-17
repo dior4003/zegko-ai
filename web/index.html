@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zegko AI — Multi-Agent AI Muharrir (Android & Web)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            surface: {
+              950: '#090b10',
+              900: '#0f131b',
+              850: '#151b26',
+              800: '#1c2433',
+              700: '#273245',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: #090b10;
+      color: #e6ecf5;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #273245; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4b66; }
+
+    .phone-frame {
+      width: 390px;
+      max-width: 100%;
+      height: 780px;
+      max-height: calc(100vh - 110px);
+      border-radius: 42px;
+      border: 10px solid #1e2532;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      background: #0f131b;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .phone-notch {
+      width: 110px;
+      height: 22px;
+      background: #090b10;
+      border-radius: 999px;
+      margin: 0 auto;
+    }
+    .diff-add { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-left: 3px solid #10b981; }
+    .diff-del { background: rgba(244, 63, 94, 0.14); color: #fda4af; border-left: 3px solid #f43f5e; }
+    .diff-ctx { color: #94a3b8; border-left: 3px solid transparent; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .pulse-dot { animation: pulseDot 1.4s infinite ease-in-out; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: slideUp 0.22s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-surface-950 text-slate-100">
+
+  <!-- TOP GLOBAL HEADER -->
+  <header class="sticky top-0 z-30 h-14 px-3 sm:px-5 bg-surface-900/95 backdrop-blur border-b border-surface-700/70 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center shrink-0 shadow-lg shadow-blue-900/40">
+        <i data-lucide="cpu" class="w-4 h-4 text-white"></i>
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-sm tracking-tight truncate">Zegko AI</span>
+          <span class="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+            Root xavfsiz
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400 truncate hidden md:block">Multi-Agent Git &amp; Root Prototip</p>
+      </div>
+    </div>
+
+    <!-- MODE SWITCHER: WEB vs ANDROID -->
+    <div class="flex items-center bg-surface-950 p-1 rounded-xl border border-surface-700/80 shrink-0">
+      <button id="btnViewWeb" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-blue-600 text-white shadow">
+        <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+        <span>Web</span>
+      </button>
+      <button id="btnViewAndroid" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-400 hover:text-slate-100">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+        <span>Android</span>
+      </button>
+    </div>
+
+    <!-- RIGHT ACTIONS -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div id="topActiveModelPill" class="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-850 border border-surface-700 text-xs">
+        <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+        <span class="text-slate-300">Faol:</span>
+        <span id="topModelName" class="font-medium text-white">Gemini Flash</span>
+      </div>
+      <button id="btnOpenSettings" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs font-medium transition-colors" title="API kalitlar va zanjir sozlamalari">
+        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-slate-300"></i>
+        <span class="hidden sm:inline">Modellar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- ==================== WEB VIEW ==================== -->
+    <div id="webView" class="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-[calc(100vh-56px)]">
+
+      <!-- LEFT SIDEBAR: FILES, GIT, FALLBACK CHAIN -->
+      <aside class="lg:col-span-3 xl:col-span-2 bg-surface-900 border-r border-surface-700/70 flex flex-col min-h-0">
+        <!-- Project & Branch -->
+        <div class="p-3 border-b border-surface-700/70">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-semibold text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="folder-git-2" class="w-3.5 h-3.5 text-blue-400"></i>
+              auth-backend
+            </span>
+            <span id="gitBranchBadge" class="px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/30 font-mono-code text-[10px]">main</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>Commitlar: <strong id="commitCountText" class="text-slate-200">14</strong></span>
+            <span id="gitDirtyBadge" class="text-amber-300 font-medium">1 o'zgarish</span>
+          </div>
+        </div>
+
+        <!-- Files List -->
+        <div class="p-2 flex-1 overflow-y-auto">
+          <div class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Fayllar</div>
+          <div id="webFileList" class="space-y-0.5"></div>
+
+          <!-- Auto-Fallback Chain Mini Panel -->
+          <div class="mt-4 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 flex items-center justify-between">
+            <span>Auto-Fallback Zanjir</span>
+            <i data-lucide="shield-check" class="w-3 h-3 text-emerald-400"></i>
+          </div>
+          <div id="webFallbackChain" class="space-y-1.5 mt-1"></div>
+          <button id="btnSimulate429Web" class="mt-2.5 w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[11px] font-medium transition-colors">
+            <i data-lucide="zap-off" class="w-3.5 h-3.5"></i>
+            429 Limit simulyatsiyasi
+          </button>
+        </div>
+
+        <!-- Token Budget Footer -->
+        <div class="p-3 border-t border-surface-700/70 bg-surface-950/60">
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <span class="text-slate-400">Byudjet</span>
+            <span id="webBudgetText" class="font-mono-code text-slate-200">$0.004 / $0.50</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-surface-800 overflow-hidden mb-2">
+            <div id="webBudgetBar" class="h-full bg-gradient-to-r from-emerald-400 to-blue-500 transition-all duration-300" style="width: 4%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-slate-400">
+            <span id="webTokensText">Tokens: 1,420</span>
+            <button id="btnToggleCache" class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">
+              Kesh: ON
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER PANEL: EDITOR / DIFF / LOGS -->
+      <section class="lg:col-span-5 xl:col-span-6 flex flex-col bg-surface-950 min-h-0">
+        <!-- Workspace Tabs -->
+        <div class="h-10 px-2 bg-surface-900 border-b border-surface-700/70 flex items-center justify-between gap-2 overflow-x-auto">
+          <div class="flex items-center gap-1" id="webCenterTabs">
+            <button data-tab="editor" class="center-tab px-3 py-1.5 rounded-t-lg text-xs font-medium bg-surface-950 text-white border-t-2 border-blue-500 flex items-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="code-2" class="w-3.5 h-3.5 text-blue-400"></i>
+              <span id="activeFileNameTab">auth_service.py</span>
+            </button>
+            <button data-tab="diff" class="center-tab px-3 py-1.5 rounded-t-lg text-xs font-medium text-slate-400 hover:text-slate-200 flex items-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="git-compare" class="w-3.5 h-3.5 text-emerald-400"></i>
+              Git Diff
+              <span id="diffBadgeCount" class="px-1.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px]">+4 -2</span>
+            </button>
+            <button data-tab="logs" class="center-tab px-3 py-1.5 rounded-t-lg text-xs font-medium text-slate-400 hover:text-slate-200 flex items-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="terminal" class="w-3.5 h-3.5 text-rose-400"></i>
+              Root &amp; Loglar
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0 pr-1">
+            <button id="btnRunSafeLog" class="px-2 py-1 rounded bg-surface-800 hover:bg-surface-700 text-[11px] text-emerald-300 border border-surface-700 flex items-center gap-1" title="Xavfsiz buyruqni avtomatik ishlatish">
+              <i data-lucide="play" class="w-3 h-3"></i>
+              <span class="hidden sm:inline">logcat</span>
+            </button>
+            <button id="btnRunRiskyRoot" class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-[11px] text-rose-300 border border-rose-500/30 flex items-center gap-1" title="Xavfli root buyruq uchun tasdiqlash oynasi">
+              <i data-lucide="shield-alert" class="w-3 h-3"></i>
+              <span class="hidden sm:inline">su test</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab Content -->
+        <div id="webCenterContent" class="flex-1 overflow-y-auto p-3 sm:p-4"></div>
+
+        <!-- Bottom Quick Git Bar -->
+        <div class="px-3 py-2 bg-surface-900 border-t border-surface-700/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 text-slate-400">
+            <i data-lucide="git-branch" class="w-3.5 h-3.5 text-violet-400"></i>
+            <span id="gitStatusMessage" class="truncate max-w-xs">Reviewer tasdig'ini kutmoqda...</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnRejectDiff" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-surface-700 text-slate-300 text-xs transition-colors">
+              Bekor qilish
+            </button>
+            <button id="btnCommitPush" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs flex items-center gap-1.5 transition-colors shadow shadow-emerald-900/40">
+              <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+              Commit &amp; Push
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: MULTI-AGENT ORCHESTRATOR -->
+      <aside class="lg:col-span-4 xl:col-span-4 bg-surface-900 border-l border-surface-700/70 flex flex-col min-h-0">
+        <!-- Pipeline Status Strip -->
+        <div class="p-3 border-b border-surface-700/70">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="workflow" class="w-3.5 h-3.5 text-violet-400"></i>
+              Multi-Agent Konveyer
+            </span>
+            <span id="roundCounterBadge" class="text-[10px] font-mono-code px-1.5 py-0.5 rounded bg-surface-800 text-slate-300 border border-surface-700">Aylanish 1 / 3</span>
+          </div>
+          <div id="webPipelineSteps" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div id="webAgentChat" class="flex-1 overflow-y-auto p-3 space-y-2.5 max-h-[520px] lg:max-h-none"></div>
+
+        <!-- Quick Prompts + Composer -->
+        <div class="p-3 border-t border-surface-700/70 bg-surface-950/60">
+          <div class="flex flex-wrap gap-1.5 mb-2">
+            <button class="quick-prompt px-2 py-1 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 text-[11px] text-slate-300 transition-colors" data-prompt="Token muddati tugash xatosini tuzat va Reviewer tekshirsin">
+              Token xatosini tuzat
+            </button>
+            <button class="quick-prompt px-2 py-1 rounded-md bg-surface-800 hover:bg-surface-700 border border-surface-700 text-[11px] text-slate-300 transition-colors" data-prompt="Oxirgi logcat xatosini tahlil qilib yechim yoz">
+              Logcat tahlili
+            </button>
+          </div>
+          <form id="webPromptForm" class="flex items-center gap-2">
+            <input id="webPromptInput" type="text" placeholder="Vazifani yozing (masalan: auth xatosini tuzat)..." class="flex-1 bg-surface-900 border border-surface-700 focus:border-blue-500 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder-slate-500 outline-none" />
+            <button id="webPromptSend" type="submit" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium flex items-center gap-1 shrink-0 transition-colors">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              <span>Yuborish</span>
+            </button>
+          </form>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ==================== ANDROID VIEW ==================== -->
+    <div id="androidView" class="hidden flex-1 py-5 px-3 flex flex-col items-center justify-center bg-gradient-to-b from-surface-950 via-[#0d121d] to-surface-950">
+      <div class="phone-frame">
+        <!-- Phone Status Bar -->
+        <div class="px-5 pt-2.5 pb-1 flex items-center justify-between text-[11px] text-slate-400 bg-surface-900 shrink-0">
+          <span class="font-medium text-slate-200">15:18</span>
+          <div class="phone-notch"></div>
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="wifi" class="w-3 h-3"></i>
+            <i data-lucide="battery-charging" class="w-3.5 h-3.5 text-emerald-400"></i>
+          </div>
+        </div>
+
+        <!-- Mobile App Top Bar -->
+        <div class="px-4 py-2.5 bg-surface-900 border-b border-surface-700/70 flex items-center justify-between shrink-0">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-semibold text-sm text-white">auth-backend</span>
+              <span class="px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 text-[9px] font-mono-code">main</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[10px] text-slate-400 mt-0.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span>
+              <span id="mobileActiveModelText">Gemini Flash (faol)</span>
+            </div>
+          </div>
+          <button id="btnMobileRootTest" class="w-8 h-8 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 flex items-center justify-center shrink-0" title="Root tasdiqlash sinovi">
+            <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Mobile Screen Body -->
+        <div id="mobileBody" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-surface-950"></div>
+
+        <!-- Mobile Composer (visible on Agent tab) -->
+        <form id="mobilePromptForm" class="px-3 py-2 bg-surface-900 border-t border-surface-700/70 flex items-center gap-2 shrink-0">
+          <input id="mobilePromptInput" type="text" placeholder="AI jamoaga buyruq..." class="flex-1 bg-surface-950 border border-surface-700 rounded-full px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-blue-500" />
+          <button type="submit" class="w-9 h-9 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="arrow-up" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Mobile Bottom Navigation -->
+        <nav class="grid grid-cols-4 bg-surface-900 border-t border-surface-700/80 px-1 py-1.5 shrink-0">
+          <button data-mtab="agent" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 text-blue-400 text-[10px] font-medium">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Agent</span>
+          </button>
+          <button data-mtab="diff" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-400 text-[10px] font-medium">
+            <i data-lucide="git-compare" class="w-4 h-4"></i>
+            <span>Kod/Diff</span>
+          </button>
+          <button data-mtab="models" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-400 text-[10px] font-medium">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span>Modellar</span>
+          </button>
+          <button data-mtab="logs" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-400 text-[10px] font-medium">
+            <i data-lucide="terminal" class="w-4 h-4"></i>
+            <span>Root/Log</span>
+          </button>
+        </nav>
+      </div>
+      <p class="mt-3 text-[11px] text-slate-500 text-center">Web va Android ko'rinishlar bitta jonli holatni (state) ulashadi — tepadan almashtirib sinab ko'ring.</p>
+    </div>
+
+  </main>
+
+  <!-- ROOT APPROVAL MODAL -->
+  <div id="rootModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-surface-900 border border-rose-500/40 rounded-2xl shadow-2xl overflow-hidden animate-in">
+      <div class="px-5 py-4 bg-rose-500/10 border-b border-rose-500/30 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center shrink-0">
+          <i data-lucide="shield-alert" class="w-5 h-5 text-rose-400"></i>
+        </div>
+        <div>
+          <h3 class="font-semibold text-sm text-white">Root (su) ruxsati so'ralmoqda</h3>
+          <p class="text-[11px] text-rose-200/80">Xavfli buyruq — qo'lda tasdiqlash shart</p>
+        </div>
+      </div>
+      <div class="p-5 space-y-3">
+        <div class="text-xs text-slate-300">
+          <span class="font-medium text-white">Agent:</span> <span id="rootModalAgent">Coder (Gemini Flash)</span>
+        </div>
+        <div class="p-3 rounded-xl bg-surface-950 border border-surface-700 font-mono-code text-xs text-rose-300 break-all" id="rootModalCommand">
+          su -c "rm -rf /data/local/tmp/cache/*"
+        </div>
+        <div class="flex items-start gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-200">
+          <i data-lucide="alert-triangle" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400"></i>
+          <span>Tizim yo'llari (<code class="font-mono-code">/dev/block</code>, <code class="font-mono-code">/boot</code>, <code class="font-mono-code">/system</code>) blacklist orqali qat'iy bloklangan.</span>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-surface-950/60 border-t border-surface-700/70 flex items-center justify-end gap-2">
+        <button id="btnDenyRoot" class="px-3.5 py-2 rounded-lg bg-surface-800 hover:bg-surface-700 text-xs font-medium text-slate-200">Rad etish</button>
+        <button id="btnApproveRoot" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-medium text-white flex items-center gap-1.5">
+          <i data-lucide="check" class="w-3.5 h-3.5"></i>
+          Bir marta ruxsat berish
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS / API KEYS MODAL -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-surface-900 border border-surface-700 rounded-2xl shadow-2xl overflow-hidden animate-in">
+      <div class="px-5 py-4 border-b border-surface-700/70 flex items-center justify-between">
+        <div>
+          <h3 class="font-semibold text-sm text-white">API Kalitlar &amp; Auto-Fallback</h3>
+          <p class="text-[11px] text-slate-400">Bu faqat vizual prototip — kalitlar hech qayerga yuborilmaydi</p>
+        </div>
+        <button id="btnCloseSettings" class="w-8 h-8 rounded-lg bg-surface-800 hover:bg-surface-700 flex items-center justify-center text-slate-300">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block">
+            <span class="text-slate-300 font-medium block mb-1">Gemini API (Google AI Studio)</span>
+            <input type="password" value="AIzaSy••••••••••••demo" class="w-full bg-surface-950 border border-surface-700 rounded-lg px-3 py-2 font-mono-code text-xs text-slate-200" readonly />
+          </label>
+          <label class="block">
+            <span class="text-slate-300 font-medium block mb-1">OpenRouter (Claude / GPT / DeepSeek)</span>
+            <input type="password" value="sk-or-v1-••••••••••demo" class="w-full bg-surface-950 border border-surface-700 rounded-lg px-3 py-2 font-mono-code text-xs text-slate-200" readonly />
+          </label>
+        </div>
+        <div class="pt-2">
+          <div class="text-slate-300 font-medium mb-2">Fallback zanjiri boshqaruvi</div>
+          <div id="settingsModelList" class="space-y-2"></div>
+        </div>
+        <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/25 text-[11px] text-blue-200">
+          <strong>Eslatma:</strong> Real Android ilovada bu kalitlar <code class="font-mono-code">EncryptedSharedPreferences</code> / Android Keystore ichida shifrlangan holda saqlanadi.
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-surface-950/60 border-t border-surface-700/70 flex justify-end gap-2">
+        <button id="btnResetCooldowns" class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 text-xs text-slate-200">Limitlarni tiklash</button>
+        <button id="btnDoneSettings" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-medium text-white">Tayyor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastBox" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ==================== APP STATE ====================
+    const state = {
+      view: 'web',          // 'web' | 'android'
+      webTab: 'diff',       // 'editor' | 'diff' | 'logs'
+      mobileTab: 'agent',   // 'agent' | 'diff' | 'models' | 'logs'
+      activeFile: 'auth_service.py',
+      commits: 14,
+      isDirty: true,
+      cacheEnabled: true,
+      budgetUsed: 0.004,
+      budgetLimit: 0.50,
+      tokensUsed: 1420,
+      round: 1,
+      maxRounds: 3,
+      isRunningPipeline: false,
+      pipeline: [
+        { role: 'Planner', model: 'Claude Sonnet', status: 'done', note: '2 fayl aniqlandi' },
+        { role: 'Coder', model: 'Gemini Flash', status: 'done', note: 'Patch tayyor' },
+        { role: 'Reviewer', model: 'GPT-4o', status: 'active', note: 'Diff tekshirilmoqda' },
+      ],
+      models: [
+        { id: 'gemini-flash', name: 'Gemini Flash', provider: 'Google AI Studio', role: 'Coder', tier: 'Bepul', rpm: '5 RPM', status: 'ready', cooldownSec: 0, costPer1k: 0.0005 },
+        { id: 'gemini-lite', name: 'Gemini Flash-Lite', provider: 'Google AI Studio', role: 'Triage', tier: 'Bepul', rpm: '15 RPM', status: 'ready', cooldownSec: 0, costPer1k: 0.0002 },
+        { id: 'claude-sonnet', name: 'Claude Sonnet', provider: 'OpenRouter', role: 'Planner / Review', tier: 'Pulli', rpm: 'Auto', status: 'ready', cooldownSec: 0, costPer1k: 0.0030 },
+        { id: 'gpt-4o', name: 'GPT-4o', provider: 'OpenRouter', role: 'Reviewer', tier: 'Pulli', rpm: 'Auto', status: 'ready', cooldownSec: 0, costPer1k: 0.0025 },
+      ],
+      files: {
+        'auth_service.py': [
+          'import jwt',
+          'from datetime import datetime, timedelta, timezone',
+          '',
+          'def verify_token(token: str, secret: str) -> dict:',
+          '    try:',
+          '        payload = jwt.decode(token, secret, algorithms=["HS256"])',
+          '        exp = payload.get("exp")',
+          '        if exp is None or datetime.fromtimestamp(exp, tz=timezone.utc) < datetime.now(timezone.utc):',
+          '            raise ValueError("Token muddati tugagan")',
+          '        return payload',
+          '    except jwt.ExpiredSignatureError:',
+          '        raise ValueError("Token expired — qayta kiring")',
+        ],
+        'docker-compose.yml': [
+          'services:',
+          '  api:',
+          '    build: .',
+          '    ports:',
+          '      - "8000:8000"',
+          '    environment:',
+          '      - GEMINI_MODEL=gemini-3.8-flash',
+          '    restart: unless-stopped',
+        ],
+        '.github/workflows/ci.yml': [
+          'name: CI & AI Review',
+          'on: [push, pull_request]',
+          'jobs:',
+          '  test:',
+          '    runs-on: ubuntu-latest',
+          '    steps:',
+          '      - uses: actions/checkout@v4',
+          '      - run: pytest -q',
+        ],
+      },
+      diffLines: [
+        { type: 'ctx', text: '  def verify_token(token: str, secret: str) -> dict:' },
+        { type: 'ctx', text: '      try:' },
+        { type: 'del', text: '-         payload = jwt.decode(token, secret, options={"verify_exp": False})' },
+        { type: 'add', text: '+         payload = jwt.decode(token, secret, algorithms=["HS256"])' },
+        { type: 'add', text: '+         exp = payload.get("exp")' },
+        { type: 'add', text: '+         if exp is None or datetime.fromtimestamp(exp, tz=timezone.utc) < datetime.now(timezone.utc):' },
+        { type: 'add', text: '+             raise ValueError("Token muddati tugagan")' },
+        { type: 'del', text: '-     except Exception:' },
+        { type: 'add', text: '+     except jwt.ExpiredSignatureError:' },
+        { type: 'ctx', text: '          raise ValueError("Token expired — qayta kiring")' },
+      ],
+      logs: [
+        { time: '15:14:02', level: 'INFO', src: 'git', msg: 'git diff -U3 auth_service.py (filtrlangan: 10 qator)' },
+        { time: '15:14:05', level: 'WARN', src: 'logcat', msg: 'AuthClient: 401 Unauthorized — token expired silently' },
+        { time: '15:14:08', level: 'INFO', src: 'router', msg: 'Prompt caching ON: 1,120 token keshdan o\'qildi (-75% xarajat)' },
+        { time: '15:14:11', level: 'ERR', src: 'pytest', msg: 'test_expired_token_rejected FAILED (verify_exp=False edi)' },
+        { time: '15:14:14', level: 'OK', src: 'security', msg: 'Maxfiy ma\'lumotlar filtrlandi: 1 API token [REDACTED]' },
+      ],
+      messages: [
+        {
+          id: 1,
+          sender: 'user',
+          name: 'Siz',
+          model: '',
+          text: 'auth_service.py da muddati o\'tgan tokenlar o\'tib ketyapti. Tuzatib, boshqa modelga tekshirtir.',
+          time: '15:14',
+        },
+        {
+          id: 2,
+          sender: 'planner',
+          name: 'Planner',
+          model: 'Claude Sonnet',
+          text: 'Reja: 1) verify_exp ni yoqish va HS256 algoritmini qat\'iy belgilash. 2) Exception o\'rniga ExpiredSignatureError tutish. 3) pytest natijasini Reviewer\'ga yuborish.',
+          time: '15:14',
+        },
+        {
+          id: 3,
+          sender: 'coder',
+          name: 'Coder',
+          model: 'Gemini Flash',
+          text: 'Patch tayyor (+4 / -2 qator). Butun fayl emas, faqat unified diff yuborildi (410 token tejaldi).',
+          time: '15:15',
+        },
+        {
+          id: 4,
+          sender: 'reviewer',
+          name: 'Reviewer',
+          model: 'GPT-4o',
+          text: '{"status": "APPROVED", "issues": [], "note": "UTC vaqti bilan solishtirish to\'g\'ri qo\'shilgan. Commit & Push qilish mumkin."}',
+          time: '15:15',
+        },
+      ],
+      pendingRootCmd: null,
+    };
+
+    // ==================== HELPERS ====================
+    function activeModel() {
+      return state.models.find(m => m.status === 'ready') || state.models[0];
+    }
+
+    function showToast(msg, tone = 'info') {
+      const box = document.getElementById('toastBox');
+      const colors = {
+        info: 'bg-surface-800 border-surface-600 text-slate-100',
+        ok: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
+        warn: 'bg-amber-950/95 border-amber-500/40 text-amber-200',
+        err: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
+      };
+      const el = document.createElement('div');
+      el.className = `px-3.5 py-2 rounded-xl border text-xs font-medium shadow-xl animate-in ${colors[tone] || colors.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function addLog(level, src, msg) {
+      const now = new Date();
+      const time = now.toTimeString().slice(0, 8);
+      state.logs.unshift({ time, level, src, msg });
+      if (state.logs.length > 25) state.logs.pop();
+    }
+
+    function addTokens(tokens, costPer1k) {
+      state.tokensUsed += tokens;
+      const effectiveCost = state.cacheEnabled ? (tokens / 1000) * costPer1k * 0.4 : (tokens / 1000) * costPer1k;
+      state.budgetUsed = Math.min(state.budgetLimit, state.budgetUsed + effectiveCost);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderAll() {
+      const am = activeModel();
+      document.getElementById('topModelName').textContent = am.name;
+      document.getElementById('mobileActiveModelText').textContent = `${am.name} (faol)`;
+      document.getElementById('commitCountText').textContent = state.commits;
+      const dirtyBadge = document.getElementById('gitDirtyBadge');
+      dirtyBadge.textContent = state.isDirty ? "1 o'zgarish" : "Toza (synced)";
+      dirtyBadge.className = state.isDirty ? 'text-amber-300 font-medium' : 'text-emerald-400 font-medium';
+      document.getElementById('diffBadgeCount').textContent = state.isDirty ? '+4 -2' : '0';
+      document.getElementById('activeFileNameTab').textContent = state.activeFile;
+      document.getElementById('roundCounterBadge').textContent = `Aylanish ${state.round} / ${state.maxRounds}`;
+
+      // Budget
+      const pct = Math.min(100, Math.round((state.budgetUsed / state.budgetLimit) * 100));
+      document.getElementById('webBudgetText').textContent = `$${state.budgetUsed.toFixed(3)} / $${state.budgetLimit.toFixed(2)}`;
+      document.getElementById('webBudgetBar').style.width = `${Math.max(3, pct)}%`;
+      document.getElementById('webTokensText').textContent = `Tokens: ${state.tokensUsed.toLocaleString()}`;
+      const cacheBtn = document.getElementById('btnToggleCache');
+      cacheBtn.textContent = state.cacheEnabled ? 'Kesh: ON' : 'Kesh: OFF';
+      cacheBtn.className = state.cacheEnabled
+        ? 'px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium'
+        : 'px-1.5 py-0.5 rounded bg-surface-800 text-slate-400 border border-surface-700 font-medium';
+
+      renderWebFiles();
+      renderWebFallback();
+      renderWebCenter();
+      renderWebPipeline();
+      renderWebChat();
+      renderMobileBody();
+      renderSettingsList();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderWebFiles() {
+      const container = document.getElementById('webFileList');
+      container.innerHTML = Object.keys(state.files).map(name => {
+        const isSel = name === state.activeFile;
+        const isModified = name === 'auth_service.py' && state.isDirty;
+        return `
+          <button data-file="${name}" class="file-item w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg text-xs transition-colors ${isSel ? 'bg-blue-600/20 text-blue-200 border border-blue-500/30' : 'text-slate-400 hover:bg-surface-800 hover:text-slate-200 border border-transparent'}">
+            <span class="flex items-center gap-1.5 truncate">
+              <i data-lucide="file-code" class="w-3.5 h-3.5 shrink-0 ${isSel ? 'text-blue-400' : 'text-slate-500'}"></i>
+              <span class="truncate font-mono-code text-[11px]">${name}</span>
+            </span>
+            ${isModified ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>' : ''}
+          </button>`;
+      }).join('');
+
+      container.querySelectorAll('.file-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeFile = btn.dataset.file;
+          state.webTab = 'editor';
+          updateWebTabStyles();
+          renderAll();
+        });
+      });
+    }
+
+    function renderWebFallback() {
+      const el = document.getElementById('webFallbackChain');
+      const firstReadyId = activeModel().id;
+      el.innerHTML = state.models.map((m, idx) => {
+        const isActive = m.id === firstReadyId && m.status === 'ready';
+        const isCool = m.status === 'cooldown';
+        return `
+          <div class="px-2 py-1.5 rounded-lg border text-[11px] flex items-center justify-between gap-1 ${
+            isCool
+              ? 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+              : isActive
+                ? 'bg-blue-500/15 border-blue-500/40 text-white'
+                : 'bg-surface-950/60 border-surface-700/70 text-slate-400'
+          }">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-[9px] font-mono-code text-slate-500">${idx + 1}.</span>
+              <span class="truncate font-medium">${m.name}</span>
+            </div>
+            <span class="text-[9px] px-1 rounded shrink-0 ${
+              isCool ? 'bg-rose-500/20 text-rose-200' : isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-surface-800 text-slate-400'
+            }">${isCool ? `${m.cooldownSec}s` : isActive ? 'Faol' : m.tier}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function updateWebTabStyles() {
+      document.querySelectorAll('.center-tab').forEach(btn => {
+        const active = btn.dataset.tab === state.webTab;
+        btn.className = `center-tab px-3 py-1.5 rounded-t-lg text-xs font-medium flex items-center gap-1.5 whitespace-nowrap ${
+          active ? 'bg-surface-950 text-white border-t-2 border-blue-500' : 'text-slate-400 hover:text-slate-200'
+        }`;
+      });
+    }
+
+    function renderWebCenter() {
+      const box = document.getElementById('webCenterContent');
+      if (state.webTab === 'editor') {
+        const lines = state.files[state.activeFile] || [];
+        box.innerHTML = `
+          <div class="rounded-xl bg-surface-900 border border-surface-700/70 overflow-hidden">
+            <div class="px-3 py-2 bg-surface-850 border-b border-surface-700/70 flex items-center justify-between text-[11px] text-slate-400">
+              <span class="font-mono-code">${state.activeFile}</span>
+              <span>UTF-8 • Python/YAML</span>
+            </div>
+            <pre class="p-3 overflow-x-auto font-mono-code text-xs leading-6">${lines.map((l, i) => `<div class="flex gap-4"><span class="text-slate-600 select-none w-5 text-right">${i + 1}</span><span class="text-slate-200">${escapeHtml(l)}</span></div>`).join('')}</pre>
+          </div>`;
+      } else if (state.webTab === 'diff') {
+        box.innerHTML = `
+          <div class="rounded-xl bg-surface-900 border border-surface-700/70 overflow-hidden">
+            <div class="px-3 py-2 bg-surface-850 border-b border-surface-700/70 flex items-center justify-between text-xs">
+              <span class="font-mono-code text-slate-200">auth_service.py</span>
+              <span class="text-[11px] ${state.isDirty ? 'text-emerald-300' : 'text-slate-400'}">${state.isDirty ? 'Reviewer: APPROVED' : "O'zgarishlar push qilingan"}</span>
+            </div>
+            <div class="font-mono-code text-xs leading-6 overflow-x-auto py-1">
+              ${state.isDirty
+                ? state.diffLines.map(d => `<div class="px-3 whitespace-pre ${d.type === 'add' ? 'diff-add' : d.type === 'del' ? 'diff-del' : 'diff-ctx'}">${escapeHtml(d.text)}</div>`).join('')
+                : `<div class="p-6 text-center text-slate-400 text-xs">Hozircha tasdiqlanmagan o'zgarish yo'q. Yangi vazifa yuboring!</div>`
+              }
+            </div>
+          </div>`;
+      } else {
+        box.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+              <span>Filtrlangan loglar (maxfiy tokenlar yashirilgan)</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px]">Allowlist faol</span>
+            </div>
+            <div class="rounded-xl bg-surface-900 border border-surface-700/70 divide-y divide-surface-800 overflow-hidden font-mono-code text-[11px]">
+              ${state.logs.map(l => {
+                const badge = l.level === 'ERR' ? 'text-rose-400' : l.level === 'WARN' ? 'text-amber-400' : l.level === 'OK' ? 'text-emerald-400' : 'text-blue-400';
+                return `<div class="px-3 py-2 flex items-start gap-2.5">
+                  <span class="text-slate-500 shrink-0">${l.time}</span>
+                  <span class="${badge} font-semibold w-10 shrink-0">${l.level}</span>
+                  <span class="text-violet-300 shrink-0">[${l.src}]</span>
+                  <span class="text-slate-200 break-words">${escapeHtml(l.msg)}</span>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }
+    }
+
+    function renderWebPipeline() {
+      const el = document.getElementById('webPipelineSteps');
+      el.innerHTML = state.pipeline.map(step => {
+        const style = step.status === 'done'
+          ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-200'
+          : step.status === 'active'
+            ? 'bg-blue-500/20 border-blue-500/50 text-blue-100'
+            : 'bg-surface-950/60 border-surface-700 text-slate-400';
+        return `
+          <div class="p-2 rounded-lg border ${style} transition-all">
+            <div class="flex items-center justify-between text-[11px] font-semibold">
+              <span>${step.role}</span>
+              ${step.status === 'done' ? '<i data-lucide="check-circle-2" class="w-3 h-3 text-emerald-400"></i>' : step.status === 'active' ? '<span class="w-2 h-2 rounded-full bg-blue-400 pulse-dot"></span>' : ''}
+            </div>
+            <div class="text-[10px] opacity-80 truncate mt-0.5">${step.model}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function messageBubbleHtml(m) {
+      if (m.sender === 'user') {
+        return `<div class="flex justify-end animate-in">
+          <div class="max-w-[88%] rounded-2xl rounded-tr-sm px-3 py-2 bg-blue-600 text-white text-xs leading-relaxed">
+            ${escapeHtml(m.text)}
+          </div>
+        </div>`;
+      }
+      const roleColors = {
+        planner: 'border-violet-500/35 bg-violet-500/10 text-violet-300',
+        coder: 'border-blue-500/35 bg-blue-500/10 text-blue-300',
+        reviewer: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300',
+        system: 'border-amber-500/35 bg-amber-500/10 text-amber-200',
+      };
+      const cls = roleColors[m.sender] || roleColors.system;
+      return `<div class="rounded-xl border p-2.5 text-xs animate-in ${cls}">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="font-semibold text-[11px]">${escapeHtml(m.name)} ${m.model ? `<span class="opacity-75 font-normal">• ${escapeHtml(m.model)}</span>` : ''}</span>
+          <span class="text-[10px] opacity-60">${m.time}</span>
+        </div>
+        <div class="text-slate-100 leading-relaxed whitespace-pre-wrap">${escapeHtml(m.text)}</div>
+      </div>`;
+    }
+
+    function renderWebChat() {
+      const box = document.getElementById('webAgentChat');
+      box.innerHTML = state.messages.map(messageBubbleHtml).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderMobileBody() {
+      const body = document.getElementById('mobileBody');
+      const form = document.getElementById('mobilePromptForm');
+      form.classList.toggle('hidden', state.mobileTab !== 'agent');
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.mtab === state.mobileTab;
+        btn.className = `mobile-nav-btn flex flex-col items-center gap-0.5 py-1 text-[10px] font-medium ${active ? 'text-blue-400' : 'text-slate-400'}`;
+      });
+
+      if (state.mobileTab === 'agent') {
+        body.innerHTML = `
+          <div class="grid grid-cols-3 gap-1.5 mb-2">
+            ${state.pipeline.map(s => `
+              <div class="p-1.5 rounded-lg border text-center text-[10px] ${
+                s.status === 'done' ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-200'
+                : s.status === 'active' ? 'bg-blue-500/20 border-blue-500/45 text-blue-100'
+                : 'bg-surface-900 border-surface-700 text-slate-400'
+              }">
+                <div class="font-semibold">${s.role}</div>
+                <div class="text-[9px] opacity-75 truncate">${s.model}</div>
+              </div>`).join('')}
+          </div>
+          <div class="space-y-2">${state.messages.map(messageBubbleHtml).join('')}</div>`;
+        body.scrollTop = body.scrollHeight;
+      } else if (state.mobileTab === 'diff') {
+        body.innerHTML = `
+          <div class="rounded-xl bg-surface-900 border border-surface-700 overflow-hidden">
+            <div class="px-3 py-2 bg-surface-850 border-b border-surface-700 flex items-center justify-between text-xs">
+              <span class="font-mono-code">auth_service.py</span>
+              <span class="text-[10px] ${state.isDirty ? 'text-amber-300' : 'text-emerald-400'}">${state.isDirty ? '+4 -2' : 'Synced'}</span>
+            </div>
+            <div class="font-mono-code text-[11px] leading-5 overflow-x-auto py-1">
+              ${state.isDirty
+                ? state.diffLines.map(d => `<div class="px-2.5 whitespace-pre ${d.type === 'add' ? 'diff-add' : d.type === 'del' ? 'diff-del' : 'diff-ctx'}">${escapeHtml(d.text)}</div>`).join('')
+                : `<div class="p-5 text-center text-slate-400 text-xs">Barcha o'zgarishlar Gitga yuklangan.</div>`
+              }
+            </div>
+          </div>
+          <button id="btnMobileCommitPush" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center justify-center gap-1.5">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+            Tasdiqlash va Gitga Push
+          </button>`;
+        const mPush = document.getElementById('btnMobileCommitPush');
+        if (mPush) mPush.addEventListener('click', handleCommitPush);
+      } else if (state.mobileTab === 'models') {
+        body.innerHTML = `
+          <div class="p-3 rounded-xl bg-surface-900 border border-surface-700">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400">Token byudjet</span>
+              <span class="font-mono-code text-white">$${state.budgetUsed.toFixed(3)} / $${state.budgetLimit.toFixed(2)}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-surface-800 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-emerald-400 to-blue-500" style="width:${Math.max(4, Math.round((state.budgetUsed / state.budgetLimit) * 100))}%"></div>
+            </div>
+          </div>
+          <div class="space-y-2">
+            ${state.models.map((m, i) => `
+              <div class="p-2.5 rounded-xl border ${m.status === 'cooldown' ? 'bg-rose-500/10 border-rose-500/35' : 'bg-surface-900 border-surface-700'} flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-semibold text-white">${i + 1}. ${m.name}</div>
+                  <div class="text-[10px] text-slate-400">${m.provider} • ${m.role}</div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full ${m.status === 'cooldown' ? 'bg-rose-500/20 text-rose-200' : 'bg-emerald-500/15 text-emerald-300'}">${m.status === 'cooldown' ? `429 (${m.cooldownSec}s)` : m.tier}</span>
+              </div>`).join('')}
+          </div>
+          <button id="btnMobileSim429" class="w-full py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-medium flex items-center justify-center gap-1.5">
+            <i data-lucide="zap-off" class="w-4 h-4"></i>
+            429 Limit simulyatsiyasi
+          </button>`;
+        const mSim = document.getElementById('btnMobileSim429');
+        if (mSim) mSim.addEventListener('click', simulateRateLimit);
+      } else {
+        body.innerHTML = `
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <button id="btnMobileSafeLog" class="py-2 rounded-xl bg-surface-900 border border-surface-700 text-emerald-300 text-[11px] font-medium">logcat (avto)</button>
+            <button id="btnMobileRiskyCmd" class="py-2 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300 text-[11px] font-medium">su test (tasdiq)</button>
+          </div>
+          <div class="space-y-1.5 font-mono-code text-[10px]">
+            ${state.logs.map(l => `
+              <div class="p-2 rounded-lg bg-surface-900 border border-surface-800">
+                <span class="${l.level === 'ERR' ? 'text-rose-400' : l.level === 'WARN' ? 'text-amber-400' : 'text-emerald-400'} font-semibold">${l.level}</span>
+                <span class="text-slate-500 mx-1">${l.time}</span>
+                <span class="text-slate-200">${escapeHtml(l.msg)}</span>
+              </div>`).join('')}
+          </div>`;
+        const ms = document.getElementById('btnMobileSafeLog');
+        const mr = document.getElementById('btnMobileRiskyCmd');
+        if (ms) ms.addEventListener('click', runSafeLogcat);
+        if (mr) mr.addEventListener('click', openRootModal);
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderSettingsList() {
+      const box = document.getElementById('settingsModelList');
+      box.innerHTML = state.models.map((m, i) => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-950 border border-surface-700">
+          <div>
+            <span class="font-medium text-slate-100">${i + 1}. ${m.name}</span>
+            <span class="text-[11px] text-slate-400 ml-1.5">(${m.provider})</span>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded-full ${m.status === 'cooldown' ? 'bg-rose-500/20 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}">
+            ${m.status === 'cooldown' ? `Cooldown: ${m.cooldownSec}s` : 'Tayyor'}
+          </span>
+        </div>`).join('');
+    }
+
+    // ==================== ACTIONS ====================
+    function simulateRateLimit() {
+      const target = state.models.find(m => m.status === 'ready');
+      if (!target) {
+        showToast('Barcha modellar limitda! Sozlamalardan tiklang.', 'err');
+        return;
+      }
+      const next = state.models.find(m => m.status === 'ready' && m.id !== target.id);
+      target.status = 'cooldown';
+      target.cooldownSec = 60;
+      const now = new Date().toTimeString().slice(0, 5);
+      addLog('WARN', 'fallback', `${target.name} → HTTP 429! ${next ? next.name : 'Zaxira yo\'q'} ga o'tkazildi.`);
+      state.messages.push({
+        id: Date.now(),
+        sender: 'system',
+        name: 'Auto-Fallback Router',
+        model: '',
+        text: next
+          ? `${target.name} limiti tugadi (429). Task State saqlangan holda avtomatik ${next.name} modeliga o'tildi.`
+          : `${target.name} limiti tugadi. Zaxira modellar qolmadi.`,
+        time: now,
+      });
+      showToast(next ? `429: ${next.name} davom ettiryapti` : 'Barcha modellar limitda!', 'warn');
+      renderAll();
+    }
+
+    function runSafeLogcat() {
+      addLog('INFO', 'logcat', 'su -c "logcat -d -t 20 *:E" (allowlist: avtomatik bajarildi)');
+      showToast('Xavfsiz logcat o\'qildi (0 token)', 'ok');
+      renderAll();
+    }
+
+    function openRootModal() {
+      state.pendingRootCmd = 'su -c "rm -rf /data/local/tmp/cache/*"';
+      document.getElementById('rootModalCommand').textContent = state.pendingRootCmd;
+      document.getElementById('rootModalAgent').textContent = `Coder (${activeModel().name})`;
+      document.getElementById('rootModal').classList.remove('hidden');
+    }
+
+    function closeRootModal() {
+      document.getElementById('rootModal').classList.add('hidden');
+      state.pendingRootCmd = null;
+    }
+
+    function handleCommitPush() {
+      if (!state.isDirty) {
+        showToast("Yangi o'zgarish yo'q", 'info');
+        return;
+      }
+      state.commits += 1;
+      state.isDirty = false;
+      addLog('OK', 'git', `git commit -m "fix(auth): enforce verify_exp" && git push origin main`);
+      document.getElementById('gitStatusMessage').textContent = `Push bajarildi (#${state.commits})`;
+      state.messages.push({
+        id: Date.now(),
+        sender: 'system',
+        name: 'Git',
+        model: '',
+        text: `Commit #${state.commits} muvaffaqiyatli origin/main ga yuklandi.`,
+        time: new Date().toTimeString().slice(0, 5),
+      });
+      showToast('Commit & Push muvaffaqiyatli!', 'ok');
+      renderAll();
+    }
+
+    function runAgentTask(text) {
+      const prompt = text.trim();
+      if (!prompt || state.isRunningPipeline) return;
+      state.isRunningPipeline = true;
+      const now = new Date().toTimeString().slice(0, 5);
+      const am = activeModel();
+
+      state.messages.push({ id: Date.now(), sender: 'user', name: 'Siz', model: '', text: prompt, time: now });
+      state.pipeline = [
+        { role: 'Planner', model: 'Claude Sonnet', status: 'active', note: 'Reja tuzilmoqda' },
+        { role: 'Coder', model: am.name, status: 'pending', note: '' },
+        { role: 'Reviewer', model: 'GPT-4o', status: 'pending', note: '' },
+      ];
+      state.isDirty = true;
+      renderAll();
+
+      // Step 1: Planner finishes -> Coder runs
+      setTimeout(() => {
+        state.pipeline[0].status = 'done';
+        state.pipeline[1].status = 'active';
+        addTokens(320, 0.003);
+        state.messages.push({
+          id: Date.now() + 1,
+          sender: 'planner',
+          name: 'Planner',
+          model: 'Claude Sonnet',
+          text: `Vazifa qabul qilindi: "${prompt}". Minimal diff bilan tuzatish va loglarni tekshirish rejalashtirildi.`,
+          time: new Date().toTimeString().slice(0, 5),
+        });
+        addLog('INFO', 'planner', 'Vazifa rejasi tuzildi (320 token)');
+        renderAll();
+      }, 650);
+
+      // Step 2: Coder finishes -> Reviewer checks
+      setTimeout(() => {
+        state.pipeline[1].status = 'done';
+        state.pipeline[2].status = 'active';
+        addTokens(480, am.costPer1k);
+        state.messages.push({
+          id: Date.now() + 2,
+          sender: 'coder',
+          name: 'Coder',
+          model: am.name,
+          text: `O'zgarishlar auth_service.py fayliga patch sifatida kiritildi. Reviewer'ga faqat git diff yuborilmoqda.`,
+          time: new Date().toTimeString().slice(0, 5),
+        });
+        addLog('INFO', 'coder', `${am.name} patch yozdi (480 token)`);
+        renderAll();
+      }, 1450);
+
+      // Step 3: Reviewer approves
+      setTimeout(() => {
+        state.pipeline[2].status = 'done';
+        addTokens(210, 0.0025);
+        state.messages.push({
+          id: Date.now() + 3,
+          sender: 'reviewer',
+          name: 'Reviewer',
+          model: 'GPT-4o',
+          text: '{"status": "APPROVED", "issues": [], "note": "Diff toza, xavfsizlik talablariga mos. Push qilishga tayyor."}',
+          time: new Date().toTimeString().slice(0, 5),
+        });
+        addLog('OK', 'reviewer', 'GPT-4o: APPROVED (210 token)');
+        document.getElementById('gitStatusMessage').textContent = 'Reviewer tasdiqladi — Push tayyor';
+        state.isRunningPipeline = false;
+        showToast('Multi-agent sikl yakunlandi!', 'ok');
+        renderAll();
+      }, 2250);
+    }
+
+    // ==================== COOLDOWN TICKER ====================
+    setInterval(() => {
+      let changed = false;
+      state.models.forEach(m => {
+        if (m.status === 'cooldown' && m.cooldownSec > 0) {
+          m.cooldownSec -= 1;
+          changed = true;
+          if (m.cooldownSec === 0) {
+            m.status = 'ready';
+            addLog('OK', 'router', `${m.name} cooldown tugadi — qayta tayyor.`);
+          }
+        }
+      });
+      if (changed) renderAll();
+    }, 1000);
+
+    // ==================== EVENT LISTENERS ====================
+    document.getElementById('btnViewWeb').addEventListener('click', () => {
+      state.view = 'web';
+      document.getElementById('webView').classList.remove('hidden');
+      document.getElementById('androidView').classList.add('hidden');
+      document.getElementById('btnViewWeb').className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-blue-600 text-white shadow';
+      document.getElementById('btnViewAndroid').className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-400 hover:text-slate-100';
+      renderAll();
+    });
+
+    document.getElementById('btnViewAndroid').addEventListener('click', () => {
+      state.view = 'android';
+      document.getElementById('webView').classList.add('hidden');
+      document.getElementById('androidView').classList.remove('hidden');
+      document.getElementById('btnViewAndroid').className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-blue-600 text-white shadow';
+      document.getElementById('btnViewWeb').className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-400 hover:text-slate-100';
+      renderAll();
+    });
+
+    document.querySelectorAll('.center-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.webTab = btn.dataset.tab;
+        updateWebTabStyles();
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mobileTab = btn.dataset.mtab;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.quick-prompt').forEach(btn => {
+      btn.addEventListener('click', () => runAgentTask(btn.dataset.prompt));
+    });
+
+    document.getElementById('webPromptForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('webPromptInput');
+      runAgentTask(inp.value);
+      inp.value = '';
+    });
+
+    document.getElementById('mobilePromptForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('mobilePromptInput');
+      runAgentTask(inp.value);
+      inp.value = '';
+    });
+
+    document.getElementById('btnSimulate429Web').addEventListener('click', simulateRateLimit);
+    document.getElementById('btnRunSafeLog').addEventListener('click', runSafeLogcat);
+    document.getElementById('btnRunRiskyRoot').addEventListener('click', openRootModal);
+    document.getElementById('btnMobileRootTest').addEventListener('click', openRootModal);
+    document.getElementById('btnCommitPush').addEventListener('click', handleCommitPush);
+    document.getElementById('btnRejectDiff').addEventListener('click', () => {
+      state.isDirty = false;
+      addLog('WARN', 'git', 'Diff rad etildi — eski holatga qaytarildi');
+      showToast('O\'zgarishlar bekor qilindi', 'warn');
+      renderAll();
+    });
+
+    document.getElementById('btnToggleCache').addEventListener('click', () => {
+      state.cacheEnabled = !state.cacheEnabled;
+      showToast(state.cacheEnabled ? 'Prompt caching yoqildi' : 'Prompt caching o\'chirildi', 'info');
+      renderAll();
+    });
+
+    document.getElementById('btnDenyRoot').addEventListener('click', () => {
+      addLog('WARN', 'root', `Buyruq foydalanuvchi tomonidan rad etildi: ${state.pendingRootCmd}`);
+      showToast('Root buyruq rad etildi', 'warn');
+      closeRootModal();
+      renderAll();
+    });
+
+    document.getElementById('btnApproveRoot').addEventListener('click', () => {
+      addLog('OK', 'root', `Bir marta tasdiqlandi va bajarildi: ${state.pendingRootCmd}`);
+      showToast('Root buyruq bajarildi (1x ruxsat)', 'ok');
+      closeRootModal();
+      renderAll();
+    });
+
+    document.getElementById('btnOpenSettings').addEventListener('click', () => {
+      document.getElementById('settingsModal').classList.remove('hidden');
+      renderSettingsList();
+    });
+    document.getElementById('btnCloseSettings').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+    document.getElementById('btnDoneSettings').addEventListener('click', () => document.getElementById('settingsModal').classList.add('hidden'));
+    document.getElementById('btnResetCooldowns').addEventListener('click', () => {
+      state.models.forEach(m => { m.status = 'ready'; m.cooldownSec = 0; });
+      showToast('Barcha modellar limiti tiklandi', 'ok');
+      renderAll();
+    });
+
+    // Init
+    updateWebTabStyles();
+    renderAll();
+  </script>
+</body>
+</html>
